@@ -21,7 +21,9 @@ async function send(t){
  const pending=add('bot','NOVA soch raha hai…',false);
  try{
   const res=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,history:previous})});
-  const data=await res.json();
+  const raw=await res.text();
+  let data;
+  try{data=raw?JSON.parse(raw):{};}catch{throw new Error('API ne valid JSON nahi bheja (HTTP '+res.status+'). Response: '+raw.slice(0,180));}
   if(!res.ok)throw new Error(data.error||'AI service error ('+res.status+')');
   pending.textContent=data.reply||'AI ne khaali response diya. Dobara try karo.';
   history.push({role:'bot',text:pending.textContent});
